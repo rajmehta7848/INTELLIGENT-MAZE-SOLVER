@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Intelligent Maze Solver</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #202b3c;
+        }
+
+        header {
+            text-align: center;
+            padding: 35px 15px;
+        }
+
+        header h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+            color: #243b65;
+        }
+
+        header p {
+            color: #718096;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        select, button {
+            padding: 11px 15px;
+            border-radius: 7px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        button {
+            background: #315efb;
+            color: white;
+            border: none;
+        }
+
+        button:hover {
+            background: #2448ce;
+        }
+
+        .clear {
+            background: #e74c3c;
+        }
+
+        .clear:hover {
+            background: #c0392b;
+        }
+
+        .maze-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000010;
+            overflow-x: auto;
+        }
+
+        .maze {
+            display: grid;
+            grid-template-columns: repeat(20, 28px);
+            gap: 2px;
+            justify-content: center;
+        }
+
+        .cell {
+            width: 28px;
+            height: 28px;
+            background: white;
+            border: 1px solid #d5dce5;
+            cursor: pointer;
+        }
+
+        .wall {
+            background: #263449;
+        }
+
+        .start {
+            background: #22b573;
+        }
+
+        .goal {
+            background: #e74c3c;
+        }
+
+        .visited {
+            background: #87ceeb;
+        }
+
+        .path {
+            background: #ffd166;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+        }
+
+        .box {
+            height: 15px;
+            width: 15px;
+            border-radius: 3px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            background: white;
+            flex: 1;
+            min-width: 150px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        .stat-box h3 {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-box p {
+            font-size: 25px;
+            font-weight: bold;
+            color: #315efb;
+        }
+
+        #status {
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+            color: #315efb;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            header h1 {
+                font-size: 25px;
+            }
+
+            .controls {
+                justify-content: center;
+            }
+
+            .maze-container {
+                padding: 10px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+
+        <h1>Intelligent Maze Solver</h1>
+
+        <p>
+            Explore Artificial Intelligence Search Algorithms
+        </p>
+
+    </header>
+
+
+    <div class="container">
+
+        <div class="controls">
+
+            <select id="algorithm">
+
+                <option value="BFS">Breadth First Search (BFS)</option>
+
+                <option value="DFS">Depth First Search (DFS)</option>
+
+                <option value="A*">A* Search</option>
+
+                <option value="GREEDY">Greedy Best First Search</option>
+
+            </select>
+
+
+            <button onclick="solveMaze()">
+                Solve Maze
+            </button>
+
+            <button onclick="randomMaze()">
+                Random Maze
+            </button>
+
+            <button class="clear" onclick="clearMaze()">
+                Clear Maze
+            </button>
+
+        </div>
+
+
+        <div class="maze-container">
+
+            <div class="maze" id="maze"></div>
+
+
+            <div class="legend">
+
+                <span>
+                    <i class="box start"></i>
+                    Start
+                </span>
+
+                <span>
+                    <i class="box goal"></i>
+                    Goal
+                </span>
+
+                <span>
+                    <i class="box wall"></i>
+                    Wall
+                </span>
+
+                <span>
+                    <i class="box visited"></i>
+                    Explored
+                </span>
+
+                <span>
+                    <i class="box path"></i>
+                    Final Path
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="stats">
+
+            <div class="stat-box">
+
+                <h3>Visited Nodes</h3>
+
+                <p id="visitedCount">0</p>
+
+            </div>
+
+
+            <div class="stat-box">
+
+                <h3>Path Length</h3>
+
+                <p id="pathCount">0</p>
+
+            </div>
+
+
+            <div class="stat-box">
+
+                <h3>Algorithm</h3>
+
+                <p id="algorithmName">BFS</p>
+
+            </div>
+
+        </div>
+
+
+        <div id="status">
+            Create a maze and select an algorithm.
+        </div>
+
+    </div>
+
+
+    <footer>
+
+        Intelligent Maze Solver | AI Mini Project
+
+    </footer>
+
+
+<script>
+
+const ROWS = 15;
+const COLS = 20;
+
+const START = [0, 0];
+const GOAL = [14, 19];
+
+let walls = new Set();
+let visited = [];
+let path = [];
+
+let busy = false;
+
+
+function key(r, c) {
+    return r + "," + c;
+}
+
+
+function createMaze() {
+
+    const maze = document.getElementById("maze");
+
+    maze.innerHTML = "";
+
+    for (let r = 0; r < ROWS; r++) {
+
+        for (let c = 0; c < COLS; c++) {
+
+            const cell = document.createElement("div");
+
+            cell.className = "cell";
+
+            const position = key(r, c);
+
+            if (walls.has(position)) {
+                cell.classList.add("wall");
+            }
+
+            if (visited.some(v => v[0] === r && v[1] === c)) {
+                cell.classList.add("visited");
+            }
+
+            if (path.some(v => v[0] === r && v[1] === c)) {
+                cell.classList.add("path");
+            }
+
+            if (r === START[0] && c === START[1]) {
+                cell.className = "cell start";
+            }
+
+            if (r === GOAL[0] && c === GOAL[1]) {
+                cell.className = "cell goal";
+            }
+
+            cell.onclick = function () {
+
+                if (busy) return;
+
+                if (
+                    (r === START[0] && c === START[1]) ||
+                    (r === GOAL[0] && c === GOAL[1])
+                ) {
+                    return;
+                }
+
+                if (walls.has(position)) {
+                    walls.delete(position);
+                } else {
+                    walls.add(position);
+                }
+
+                resetResults();
+
+                createMaze();
+
+            };
+
+            maze.appendChild(cell);
+
+        }
+
+    }
+
+}
+
+
+function getNeighbors(pos) {
+
+    const [r, c] = pos;
+
+    const directions = [
+
+        [r + 1, c],
+        [r - 1, c],
+        [r, c + 1],
+        [r, c - 1]
+
+    ];
+
+    return directions.filter(([nr, nc]) => {
+
+        return nr >= 0 &&
+            nr < ROWS &&
+            nc >= 0 &&
+            nc < COLS &&
+            !walls.has(key(nr, nc));
+
+    });
+
+}
+
+
+function heuristic(a, b) {
+
+    return Math.abs(a[0] - b[0]) +
+           Math.abs(a[1] - b[1]);
+
+}
+
+
+function bfs() {
+
+    let queue = [START];
+
+    let parent = new Map();
+
+    parent.set(key(...START), null);
+
+    let explored = [];
+
+    while (queue.length > 0) {
+
+        let current = queue.shift();
+
+        explored.push(current);
+
+        if (key(...current) === key(...GOAL)) {
+            break;
+        }
+
+        for (let neighbor of getNeighbors(current)) {
+
+            let k = key(...neighbor);
+
+            if (!parent.has(k)) {
+
+                parent.set(k, current);
+
+                queue.push(neighbor);
+
+            }
+
+        }
+
+    }
+
+    return [explored, parent];
+
+}
+
+
+function dfs() {
+
+    let stack = [START];
+
+    let parent = new Map();
+
+    parent.set(key(...START), null);
+
+    let explored = [];
+
+    while (stack.length > 0) {
+
+        let current = stack.pop();
+
+        explored.push(current);
+
+        if (key(...current) === key(...GOAL)) {
+            break;
+        }
+
+        for (let neighbor of getNeighbors(current)) {
+
+            let k = key(...neighbor);
+
+            if (!parent.has(k)) {
+
+                parent.set(k, current);
+
+                stack.push(neighbor);
+
+            }
+
+        }
+
+    }
+
+    return [explored, parent];
+
+}
+
+
+function astar() {
+
+    let queue = [[0, START]];
+
+    let parent = new Map();
+
+    let cost = new Map();
+
+    parent.set(key(...START), null);
+
+    cost.set(key(...START), 0);
+
+    let explored = [];
+
+    while (queue.length > 0) {
+
+        queue.sort((a, b) => a[0] - b[0]);
+
+        let current = queue.shift()[1];
+
+        let currentKey = key(...current);
+
+        if (explored.some(v => key(...v) === currentKey)) {
+            continue;
+        }
+
+        explored.push(current);
+
+        if (currentKey === key(...GOAL)) {
+            break;
+        }
+
+        for (let neighbor of getNeighbors(current)) {
+
+            let k = key(...neighbor);
+
+            let newCost = cost.get(currentKey) + 1;
+
+            if (!cost.has(k) || newCost < cost.get(k)) {
+
+                cost.set(k, newCost);
+
+                let priority = newCost + heuristic(neighbor, GOAL);
+
+                queue.push([priority, neighbor]);
+
+                parent.set(k, current);
+
+            }
+
+        }
+
+    }
+
+    return [explored, parent];
+
+}
+
+
+function greedy() {
+
+    let queue = [[heuristic(START, GOAL), START]];
+
+    let parent = new Map();
+
+    parent.set(key(...START), null);
+
+    let explored = [];
+
+    while (queue.length > 0) {
+
+        queue.sort((a, b) => a[0] - b[0]);
+
+        let current = queue.shift()[1];
+
+        let currentKey = key(...current);
+
+        if (explored.some(v => key(...v) === currentKey)) {
+            continue;
+        }
+
+        explored.push(current);
+
+        if (currentKey === key(...GOAL)) {
+            break;
+        }
+
+        for (let neighbor of getNeighbors(current)) {
+
+            let k = key(...neighbor);
+
+            if (!parent.has(k)) {
+
+                parent.set(k, current);
+
+                queue.push([
+                    heuristic(neighbor, GOAL),
+                    neighbor
+                ]);
+
+            }
+
+        }
+
+    }
+
+    return [explored, parent];
+
+}
+
+
+function findPath(parent) {
+
+    let result = [];
+
+    let current = GOAL;
+
+    if (!parent.has(key(...GOAL))) {
+        return result;
+    }
+
+    while (current !== null) {
+
+        result.push(current);
+
+        current = parent.get(key(...current));
+
+    }
+
+    result.reverse();
+
+    return result;
+
+}
+
+
+function sleep(ms) {
+
+    return new Promise(resolve => setTimeout(resolve, ms));
+
+}
+
+
+async function solveMaze() {
+
+    if (busy) return;
+
+    busy = true;
+
+    resetResults();
+
+    let algorithm = document.getElementById("algorithm").value;
+
+    let result;
+
+    if (algorithm === "BFS") {
+        result = bfs();
+    }
+
+    else if (algorithm === "DFS") {
+        result = dfs();
+    }
+
+    else if (algorithm === "A*") {
+        result = astar();
+    }
+
+    else {
+        result = greedy();
+    }
+
+    visited = result[0];
+
+    path = findPath(result[1]);
+
+    document.getElementById("algorithmName").innerText = algorithm;
+
+    document.getElementById("visitedCount").innerText = visited.length;
+
+    document.getElementById("pathCount").innerText =
+        Math.max(0, path.length - 1);
+
+    document.getElementById("status").innerText = "Searching...";
+
+    let explored = [...visited];
+
+    visited = [];
+
+    path = [];
+
+    for (let node of explored) {
+
+        visited.push(node);
+
+        createMaze();
+
+        await sleep(15);
+
+    }
+
+    for (let node of findPath(result[1])) {
+
+        path.push(node);
+
+        createMaze();
+
+        await sleep(15);
+
+    }
+
+    document.getElementById("status").innerText =
+        path.length > 0
+        ? "Goal Reached! Path Found."
+        : "No Path Found!";
+
+    busy = false;
+
+}
+
+
+function resetResults() {
+
+    visited = [];
+
+    path = [];
+
+    document.getElementById("visitedCount").innerText = 0;
+
+    document.getElementById("pathCount").innerText = 0;
+
+}
+
+
+function randomMaze() {
+
+    if (busy) return;
+
+    walls.clear();
+
+    for (let r = 0; r < ROWS; r++) {
+
+        for (let c = 0; c < COLS; c++) {
+
+            if (
+                !(r === 0 && c === 0) &&
+                !(r === 14 && c === 19)
+            ) {
+
+                if (Math.random() < 0.25) {
+
+                    walls.add(key(r, c));
+
+                }
+
+            }
+
+        }
+
+    }
+
+    resetResults();
+
+    createMaze();
+
+    document.getElementById("status").innerText =
+        "Random Maze Generated.";
+
+}
+
+
+function clearMaze() {
+
+    if (busy) return;
+
+    walls.clear();
+
+    resetResults();
+
+    createMaze();
+
+    document.getElementById("status").innerText =
+        "Maze Cleared.";
+
+}
+
+
+createMaze();
+
+</script>
+
+</body>
+</html>
